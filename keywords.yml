@@ -1,0 +1,35 @@
+# What Council Watch looks for. Each group gets its own section in the alert.
+# Add your own words in config.yml (extra_keywords) instead of editing this file,
+# so you can pull updates without conflicts.
+
+- group: License plate readers
+  why: Cameras that log every passing car's plate, time and location. Data is often kept for months and shared with other agencies.
+  terms: [license plate reader, license plate readers, license plate recognition, ALPR, LPR, Flock Safety, Flock camera, Flock cameras, Vigilant Solutions, Motorola Vigilant, Rekor, plate reader]
+
+- group: Facial recognition and biometrics
+  why: Software that identifies people from photos or video. Accuracy varies widely and some cities have banned it.
+  terms: [facial recognition, face recognition, Clearview, Clearview AI, biometric, biometrics, face matching, Rank One, DataWorks Plus]
+
+- group: Drones
+  why: Police or city drones, including "drone as first responder" programs that fly over neighborhoods on calls.
+  terms: [drone, drones, unmanned aircraft, unmanned aerial, UAS, UAV, drone as first responder, DFR, Skydio, BRINC]
+
+- group: Gunshot and audio sensors
+  why: Microphones placed around neighborhoods to detect gunfire. Some can record voices.
+  terms: [ShotSpotter, SoundThinking, gunshot detection, acoustic gunshot, Flock Raven]
+
+- group: Real time crime centers and camera networks
+  why: Hubs that pull in live feeds from public and private cameras, often including doorbells and businesses.
+  terms: [real time crime center, real-time crime center, RTCC, Fusus, camera registry, camera network, Ring Neighbors, Neighbors Public Safety Service, Genetec, video integration, surveillance camera, surveillance cameras]
+
+- group: Phone and data surveillance
+  why: Tools that collect location, phone or social media data, sometimes without a warrant.
+  terms: [cell site simulator, Stingray, IMSI catcher, Cellebrite, GrayKey, geofence warrant, social media monitoring, Fog Reveal, Fog Data Science, location data, data broker, Babel Street, Dataminr]
+
+- group: Predictive policing and data platforms
+  why: Systems that combine records to predict crime or flag people. Often trained on biased historical data.
+  terms: [predictive policing, Palantir, ShotSpotter Connect, Peregrine, Axon Fusus, Mark43, risk assessment algorithm]
+
+- group: Surveillance policy and oversight
+  why: Votes on surveillance rules themselves (oversight laws, use policies, data-sharing deals). These are the moments public comment matters most.
+  terms: [surveillance technology, surveillance ordinance, CCOPS, Community Control Over Police Surveillance, surveillance use policy, data sharing agreement, memorandum of understanding with ICE, 287(g)]

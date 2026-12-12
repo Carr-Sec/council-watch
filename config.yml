@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────────────
+#  COUNCIL WATCH SETTINGS. This is the only file you need to edit.
+# ─────────────────────────────────────────────────────────────
+
+# The places to watch. Add as many as you want.
+places:
+
+  # Cities and counties that use Legistar (most big ones do).
+  # How to find the name: open your council's meeting calendar. If the address
+  # looks like  https://SOMETHING.legistar.com  then SOMETHING is the name.
+  - name: Seattle, WA
+    legistar: seattle
+
+  # Only watch some committees? List part of their names:
+  # - name: Austin, TX
+  #   legistar: austintexas
+  #   bodies: [City Council, Public Safety]
+
+  # City not on Legistar? Point to the web page that lists agendas.
+  # Council Watch reads the page and the newest agenda PDFs linked from it.
+  # - name: My Town
+  #   agenda_page: https://www.mytown.gov/agendas
+  #   max_pdfs: 6
+
+# How far around today to look.
+days_back: 3
+days_ahead: 30
+
+# Read agenda PDFs too (slower, but catches items buried in consent agendas).
+read_agenda_pdfs: true
+
+# Your own words to watch for, like a vendor or a street name.
+extra_keywords: []
+
+# Words from keywords.yml you DON'T want (for example if "drone" keeps matching mosquito spraying).
+ignore_keywords: []
+
+# Label added to each alert issue.
+labels: [council-watch]
