@@ -63,6 +63,7 @@ Add your own words with `extra_keywords`, and drop noisy ones with `ignore_keywo
 - It reads agenda item titles, and also the agenda PDF where a city posts one, which catches items buried in consent agendas.
 - Some cities lock their Legistar data behind a token (New York City, for example). Put the token in a repo secret and add `token_env: YOUR_SECRET_NAME` under that place.
 - `seen.json` remembers what was already reported, so you never get the same alert twice.
+- Legistar's firewall sometimes refuses requests from GitHub's servers for a day. Council Watch waits and retries, and if a city still won't load it skips that day with a warning instead of failing. You only get a failure email if nothing has loaded for 3 days in a row, or if a city name in `config.yml` is wrong.
 
 ## Run it on your computer
 

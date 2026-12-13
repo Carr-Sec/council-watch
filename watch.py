@@ -8,7 +8,7 @@ so you get an email from GitHub with the meeting, the agenda item and a link.
 
 MIT License, Carr-Sec. https://github.com/Carr-Sec/council-watch
 """
-import argparse, datetime as dt, hashlib, io, json, os, re, sys, time, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from html.parser import HTMLParser
 
 try:
@@ -26,17 +26,29 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-def get(url, accept="application/json", tries=3):
+class Blocked(Exception):
+    """The city's data server refused the request (its firewall, usually temporary)."""
+
+
+def get(url, accept="application/json", tries=4):
+    # Waits 10s, 30s, then 60s between tries. Legistar's firewall sometimes refuses
+    # requests from GitHub's servers for a while; a calm retry usually gets through.
+    waits = [10, 30, 60]
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
             with urllib.request.urlopen(req, timeout=40) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise  # wrong city name: retrying won't help
+            last = Blocked(f"HTTP {e.code}") if e.code in (403, 429) else e
         except Exception as e:  # network hiccups are common on city sites
-            if i == tries - 1:
-                raise
-            log(f"  retry {i + 1} for {url}: {e}")
-            time.sleep(2 * (i + 1))
+            last = e
+        if i == tries - 1:
+            raise last
+        log(f"  try {i + 1} failed ({last}), waiting {waits[min(i, 2)]}s")
+        time.sleep(waits[min(i, 2)])
 
 
 def get_json(url):
@@ -248,7 +260,7 @@ def main():
     if not cfg["places"]:
         sys.exit("No places in config.yml yet. Add your city (see README).")
 
-    found, failed = [], []
+    found, failed, blocked = [], [], []
     for place in cfg["places"]:
         name = place.get("name") or place.get("legistar") or place.get("agenda_page")
         log(f"Checking {name}")
@@ -259,6 +271,15 @@ def main():
                 found += scan_page(place, cfg, rules)
             else:
                 log("  skipped: needs `legistar:` or `agenda_page:`")
+        except urllib.error.HTTPError as e:
+            failed.append(name)
+            log(f"  FAILED: {e}. Check the `legistar:` name for {name} in config.yml.")
+        except Blocked as e:
+            failed.append(name)
+            blocked.append(name)
+            log(f"  SKIPPED TODAY: {name}'s data server refused the request ({e}). It will try again tomorrow."
+                " If this keeps happening, the city may need a token (see README).")
+            print(f"::warning::{name}: data server refused the request today ({e}). Will retry tomorrow.")
         except Exception as e:
             failed.append(name)
             log(f"  FAILED: {e}")
@@ -275,11 +296,20 @@ def main():
             url = open_issue(a, repo, token, cfg.get("labels", ["council-watch"]))
             log(f"  opened {url}")
         seen[a["key"]] = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "issue": url}
+    # Count days in a row where nothing loaded, so one bad day doesn't email you a failure.
+    all_failed = bool(failed) and len(failed) == len(cfg["places"])
+    streak = (seen.get("_status", {}).get("days_nothing_loaded", 0) + 1) if all_failed else 0
+    seen["_status"] = {"days_nothing_loaded": streak, "last_run": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
     if not args.dry_run:
         with open(args.seen, "w") as f:
             json.dump(seen, f, indent=1, sort_keys=True)
-    if failed and len(failed) == len(cfg["places"]):
-        sys.exit("Every place failed to load. Check the names in config.yml.")
+    if all_failed:
+        if len(blocked) == len(failed) and streak < 3:
+            log(f"Nothing loaded today because the data servers refused the requests (day {streak} in a row). "
+                "This is usually temporary; Council Watch will try again tomorrow.")
+        else:
+            sys.exit(f"Nothing has loaded for {streak} day(s) in a row. Check the names in config.yml, "
+                     "or whether your city now needs a token (see README).")
 
 
 if __name__ == "__main__":
