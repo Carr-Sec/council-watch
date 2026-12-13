@@ -6,7 +6,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for c in seattle denver austintexas chicago sanjose oakland boston phoenix houston sanantonio dallas nashville fortworth; do
-            code=$(curl -s -o out.json -w "%{http_code}" -A "CouncilWatch/1.0" "https://webapi.legistar.com/v1/$c/events?\$top=3&\$orderby=EventDate%20desc")
-            echo "$c $code $(head -c 160 out.json | tr '\n' ' ')"
-          done
+          B=https://webapi.legistar.com/v1/seattle/events
+          t(){ code=$(curl -s -o o -w "%{http_code}" -A "$2" "$1"); echo "T $3 $code $(head -c 80 o|tr '\n' ' ')"; }
+          UA="CouncilWatch/1.0 (+https://github.com/Carr-Sec/council-watch)"
+          t "$B?%24filter=EventDate%20ge%20datetime%272026-12-10%27%20and%20EventDate%20le%20datetime%272027-01-12%27&%24orderby=EventDate%20asc" "$UA" A_script_exact
+          t "$B?%24filter=EventDate%20ge%20datetime%272026-12-10%27%20and%20EventDate%20le%20datetime%272027-01-12%27&%24orderby=EventDate%20asc" "curl/8" B_plain_UA
+          t "$B?\$filter=EventDate+ge+datetime'2026-12-10'+and+EventDate+le+datetime'2027-01-12'&\$orderby=EventDate+asc" "$UA" C_literal
+          t "$B?\$filter=EventDate%20ge%20datetime%272026-12-10%27" "$UA" D_one_cond
+          t "$B?%24orderby=EventDate%20desc&%24top=3" "$UA" E_no_filter_encoded
+          t "$B?\$filter=EventDate%20ge%20datetime%272026-12-10T00:00:00%27%20and%20EventDate%20le%20datetime%272027-01-12T00:00:00%27" "$UA" F_iso
+          t "https://webapi.legistar.com/v1/seattle/events/6921/eventitems" "$UA" G_items
